@@ -1,9 +1,25 @@
+import { PassThrough } from 'node:stream';
 import { describe, expect, layer } from '@effect/vitest';
 import { ConfigProvider, Effect } from 'effect';
+import { makeTerminalUI } from 'src/services/terminal-ui';
 import { cli, TestLive, MockConsole } from 'test/__utils__';
 import { makeSessionInfo } from 'test/__utils__/models/account';
 
 describe('CLI: composio whoami', () => {
+  const stdout = new PassThrough();
+  const stderr = new PassThrough();
+  const terminalUI = makeTerminalUI({ stdin: { isTTY: false }, stdout, stderr });
+
+  layer(TestLive({ terminalUI }))('without a sign-in or a terminal', it => {
+    it.effect('writes the sign-in diagnostic to stderr while leaving stdout empty', () =>
+      Effect.gen(function* () {
+        yield* cli(['whoami']);
+        expect(stdout.read()).toBeNull();
+        expect(stderr.read()?.toString() ?? '').toContain('You are not logged in');
+      })
+    );
+  });
+
   const testConfigProvider = ConfigProvider.fromEnv({
     env: { COMPOSIO_USER_API_KEY: 'api_key_from_test_config_provider' },
   });

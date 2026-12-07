@@ -26,7 +26,7 @@ export const whoamiCmd = Command.make('whoami', {}).pipe(
 
       yield* ctx.data.apiKey.pipe(
         Option.match({
-          onNone: () => ui.log.warn('You are not logged in yet. Please run `composio login`.'),
+          onNone: () => ui.error('You are not logged in yet. Please run `composio login`.'),
           onSome: apiKey =>
             Effect.gen(function* () {
               const sessionInfo = yield* getSessionInfoByUserApiKey({
